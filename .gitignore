@@ -1,0 +1,42 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+profiles.yml
+
+# VS Code
+.vscode/
+
+# Generated data
+data/source/
+data/landing/
+data/bronze/
+data/silver/
+data/gold/
+
+# dbt generated files
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# Airflow generated files
+airflow/logs/
+airflow.db
+
+# Spark temporary files
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
