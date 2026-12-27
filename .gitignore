@@ -11,6 +11,7 @@ __pycache__/
 .env.*
 !.env.example
 profiles.yml
+!retail_dbt/profiles.yml
 
 # VS Code
 .vscode/

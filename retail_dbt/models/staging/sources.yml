@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+
+    tables:
+      - name: sales
+        description: Original retail sales transactions.
+
+      - name: branches
+        description: Branch reference data from CSV.
+
+      - name: products
+        description: Product reference data from the HTTP API.
+
+      - name: load_audit
+        description: Ingestion execution and validation records.
