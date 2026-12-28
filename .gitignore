@@ -41,3 +41,6 @@ derby.log
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Jupyter temporary files
+.ipynb_checkpoints/

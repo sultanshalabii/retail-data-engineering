@@ -41,6 +41,22 @@ services:
       postgres:
         condition: service_healthy
 
+  spark:
+    image: quay.io/jupyter/pyspark-notebook:2026-09-07
+    container_name: retail_spark
+    profiles: ["spark"]
+
+    ports:
+      - "127.0.0.1:8890:8888"
+
+    volumes:
+      - ./spark:/home/jovyan/work
+      - ./data:/home/jovyan/data
+
+    command:
+      - start-notebook.py
+      - --ServerApp.root_dir=/home/jovyan/work
+
 volumes:
   retail_postgres_data:
   retail_pgadmin_data:
