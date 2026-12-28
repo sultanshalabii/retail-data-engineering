@@ -57,6 +57,72 @@ services:
       - start-notebook.py
       - --ServerApp.root_dir=/home/jovyan/work
 
+  product_api:
+    build:
+      context: ./docker/api
+
+    image: retail-product-api
+    container_name: retail_product_api
+    profiles: ["airflow"]
+
+    volumes:
+      - ./api:/app/api:ro
+      - ./data/source/reference:/app/data/source/reference:ro
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  airflow:
+    build:
+      context: ./docker/airflow
+
+    image: retail-airflow
+    container_name: retail_airflow
+    hostname: airflow
+    profiles: ["airflow"]
+
+    command:
+      - bash
+      - -c
+      - |
+        python -c 'import json, os; json.dump({"admin": os.environ["AIRFLOW_PASSWORD"]}, open("/opt/airflow/passwords.json", "w"))'
+        exec airflow standalone
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "admin:admin"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/passwords.json
+      AIRFLOW_PASSWORD: ${AIRFLOW_PASSWORD:?Set AIRFLOW_PASSWORD in .env}
+
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+
+      PRODUCT_API_URL: http://product_api:5000/api/products
+
+    volumes:
+      - retail_airflow_data:/opt/airflow
+      - ./airflow/dags:/opt/airflow/dags
+      - ./scripts:/opt/airflow/retail/scripts
+      - ./retail_dbt:/opt/airflow/retail/retail_dbt
+      - ./spark:/opt/airflow/retail/spark
+      - ./data:/opt/airflow/retail/data
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      product_api:
+        condition: service_healthy
+
 volumes:
   retail_postgres_data:
   retail_pgadmin_data:
+  retail_airflow_data:
