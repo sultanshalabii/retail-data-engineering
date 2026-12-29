@@ -232,11 +232,11 @@ try:
         raise ValueError("Missing landing metadata")
 
 
-    # 2. Write Bronze Parquet
+    # 2. Write partitioned Bronze Parquet
 
-    sales_raw.write.mode("overwrite").parquet(
-        str(BRONZE / "sales")
-    )
+    sales_raw.write.mode("overwrite") \
+        .partitionBy("_processing_date") \
+        .parquet(str(BRONZE / "sales"))
 
     branches_raw.write.mode("overwrite").parquet(
         str(BRONZE / "branches")
@@ -565,17 +565,17 @@ try:
 
     # 12. Verify physical partitions
 
-    for layer_path in [
-        SILVER / "sales",
-        GOLD / "daily_branch_category_sales"
+    for layer_path, partition_column in [
+        (BRONZE / "sales", "_processing_date"),
+        (SILVER / "sales", "sale_date"),
+        (GOLD / "daily_branch_category_sales", "sale_date")
     ]:
 
-        print("\nFolder:", layer_path.name)
+        print("\nFolder:", layer_path)
 
         for folder in sorted(
-            layer_path.glob("sale_date=*")
+            layer_path.glob(f"{partition_column}=*")
         ):
-
             print(folder.name)
 
 
