@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: daily_branch_sales
+    columns:
+      - name: branch_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_branches')
+                field: branch_id
+
+  - name: daily_branch_cancellations
+    columns:
+      - name: branch_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_branches')
+                field: branch_id
+
+  - name: daily_branch_category_sales
+    columns:
+      - name: branch_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_branches')
+                field: branch_id

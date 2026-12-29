@@ -1,0 +1,23 @@
+name: 'retail_dbt'
+version: '1.0.0'
+config-version: 2
+
+profile: 'retail_dbt'
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  retail_dbt:
+    staging:
+      +schema: staging
+      +materialized: view
+
+    analytics:
+      +schema: analytics
+      +materialized: table
